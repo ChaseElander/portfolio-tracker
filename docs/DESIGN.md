@@ -59,7 +59,7 @@ Every choice favors what large Java shops actually run, so the skills transfer d
 | Layer | Choice | Why |
 | --- | --- | --- |
 | Language | Java 21 (LTS) | Current long-term support release; records, pattern matching, and virtual threads are worth knowing. |
-| Framework | Spring Boot 3.x | Auto-configuration and starters; the industry default for Java services. |
+| Framework | Spring Boot 4.2 (Spring Framework 7) | Auto-configuration and starters; the industry default for Java services. |
 | Build | Maven, with the Maven Wrapper (`mvnw`) | More common than Gradle in large enterprises; the wrapper pins the Maven version for everyone. |
 | Web | Spring Web MVC | Synchronous, thread-per-request model; simpler to learn than WebFlux and still dominant. |
 | Persistence | Spring Data JPA with Hibernate | Repository abstraction over JPA; teaches ORM trade-offs. |
@@ -75,6 +75,14 @@ Every choice favors what large Java shops actually run, so the skills transfer d
 | Frontend routing | React Router | Standard client-side routing. |
 
 Docker is used only to run PostgreSQL on your machine. Deploying the app itself is out of scope for v1.
+
+### Spring Boot 4 notes
+
+The plan was written for Spring Boot 3.x, but start.spring.io no longer offers 3.x and the 3.5 line is out of open-source support, so the project uses 4.2. The concepts in this document are unchanged; a few details differ from most 3.x tutorials:
+
+- **Modular starters.** Features that used to come with a broad starter now have their own, for example `spring-boot-starter-flyway` for Flyway and separate test starters for slices such as `@WebMvcTest` and `@DataJpaTest`. If an annotation or auto-configuration seems missing, check for a dedicated starter first.
+- **Jackson 3.** JSON mapping uses Jackson 3, whose packages are `tools.jackson.*` instead of `com.fasterxml.jackson.*`. Annotations such as `@JsonFormat` keep their old package.
+- **Matching library lines.** Use the versions managed by the Boot parent (Testcontainers 2.x, Hibernate 7) and springdoc-openapi 3.x, which is the line built for Boot 4.
 
 ## 4. Architecture and design principles
 
