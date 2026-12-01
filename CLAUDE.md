@@ -84,9 +84,11 @@ cd frontend && npm run dev                 # Vite on :5173, proxies /api to :808
 3. **Commits:** Conventional Commits, `type(scope): imperative summary`, lowercase, under 72
    chars, no period; short "why" body when not obvious. Types: feat, fix, test, refactor,
    docs, build, chore.
-4. **Branches:** one per phase (`feature/phase-N-name`). At phase end run `./mvnw verify`,
-   show evidence for each acceptance criterion, open a PR with `gh pr create`. The developer
-   merges; then switch to `main` and pull.
+4. **Branches and PRs:** one branch per phase (`feature/phase-N-name`). Push after every
+   commit. After the phase's first commit, open a **draft** PR to `main` with
+   `gh pr create --draft`. At phase end run `./mvnw verify`, add evidence for each acceptance
+   criterion to the PR, and mark it ready (`gh pr ready`). The developer merges; then switch
+   to `main` and pull.
 5. **Scope:** current phase only.
 6. **Teaching mode:** before core learning pieces (Phase 1 bean exercises, entities and
    repositories, exception handler, valuation service), ask whether the developer writes it
