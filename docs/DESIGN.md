@@ -122,7 +122,7 @@ Arrows show the direction of calls and dependencies. Controllers hand exceptions
 
 - **Separation of concerns.** Each layer has one reason to change. An HTTP change touches only controllers; a pricing rule touches only services.
 - **Dependency injection through constructors.** Every class receives its collaborators as `final` constructor parameters, never through field `@Autowired`. This makes dependencies explicit and classes easy to test with plain `new` and mocks.
-- **Program to interfaces (dependency inversion).** `PortfolioValuationService` depends on a `PriceProvider` interface, not a concrete class. v1 ships `DatabasePriceProvider`, which reads `instrument.current_price`. Project 3 adds a live-feed implementation and switches beans with configuration, with no change to the service.
+- **Program to interfaces (dependency inversion).** `PortfolioValuationService` depends on a `PriceProvider` interface, not a concrete class. v1 ships `DatabasePriceProvider`, which reads `instrument.current_price`. The interface is batched, `Map<String, BigDecimal> currentPrices(Set<String> tickers)`, so a valuation makes one price lookup rather than one per holding (avoiding N+1 queries, NFR-8); a ticker absent from the map is unpriced. Project 3 adds a live-feed implementation and switches beans with configuration, with no change to the service.
 - **DTOs at the boundary.** Entities stay inside the application. Controllers accept and return records such as `CreateHoldingRequest` and `HoldingResponse`. This prevents leaking internal fields, avoids lazy-loading surprises during JSON serialization, and lets the database and API evolve separately.
 - **Fail fast, fail uniformly.** Input is validated at the edge. Domain errors are thrown as specific exceptions (`ResourceNotFoundException`, `DuplicateResourceException`, `BusinessRuleException`) and translated to Problem Details in one `@RestControllerAdvice`.
 - **Immutability by default.** DTOs are records; `BigDecimal` is immutable; entities expose behavior methods instead of public setters where practical.
@@ -134,7 +134,7 @@ A `GET /api/v1/portfolios/{id}/valuation` call travels like this:
 1. Tomcat accepts the connection and hands the request to Spring's `DispatcherServlet` on a worker thread.
 2. The dispatcher matches the route to `PortfolioController.getValuation` and converts the path variable to a `Long`.
 3. The controller calls `PortfolioValuationService.valuate(id)`.
-4. The service opens a read-only transaction, loads the portfolio and its holdings with their instruments in one query (a `JOIN FETCH`), and asks `PriceProvider` for each price.
+4. The service opens a read-only transaction, loads the portfolio and its holdings with their instruments in one query (a `JOIN FETCH`), and asks `PriceProvider` for the prices of all its tickers in one call.
 5. The service computes values with `BigDecimal` and builds a `PortfolioValuationResponse` record.
 6. The transaction closes; Jackson serializes the record to JSON; the response returns with HTTP 200.
 7. If the portfolio does not exist, the service throws `ResourceNotFoundException`, and the advice returns HTTP 404 as Problem Details.
