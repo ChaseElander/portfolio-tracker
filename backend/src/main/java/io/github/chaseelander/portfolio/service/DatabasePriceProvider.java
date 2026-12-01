@@ -3,12 +3,12 @@ package io.github.chaseelander.portfolio.service;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Set;
-import org.springframework.context.annotation.Primary;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /** Reads prices stored in the database. Stub until Phase 4 adds the Instrument entity. */
 @Component
-@Primary
+@ConditionalOnProperty(name = "pricing.source", havingValue = "database")
 class DatabasePriceProvider implements PriceProvider {
 
   @Override

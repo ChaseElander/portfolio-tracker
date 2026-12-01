@@ -5,10 +5,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /** Fixed in-memory prices, useful for demos and tests without a database. */
 @Component
+@ConditionalOnProperty(name = "pricing.source", havingValue = "static")
 class StaticPriceProvider implements PriceProvider {
 
   private static final Map<String, BigDecimal> PRICES =
