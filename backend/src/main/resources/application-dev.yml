@@ -1,0 +1,12 @@
+# Local development overrides. Activate with --spring.profiles.active=dev
+# (or SPRING_PROFILES_ACTIVE=dev); never on by default.
+
+pricing:
+  # DatabasePriceProvider has no prices until Phase 4; use the fixed in-memory prices.
+  source: static
+
+logging:
+  level:
+    # Log each SQL statement through SLF4J. Bound parameter values are deliberately
+    # not logged (org.hibernate.orm.jdbc.bind) because they can contain personal data.
+    org.hibernate.SQL: debug
