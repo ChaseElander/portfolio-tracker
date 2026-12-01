@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: portfolio-tracker
+  config:
+    # Read the same .env that docker compose uses, whether started from backend/ or the
+    # repo root. Real environment variables still take precedence over these values.
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    # Schema is owned by Flyway; Hibernate only checks that entities match it.
+    hibernate:
+      ddl-auto: validate
+    # No lazy loading during JSON rendering; services return fully loaded DTOs.
+    open-in-view: false
+  flyway:
+    locations: classpath:db/migration
