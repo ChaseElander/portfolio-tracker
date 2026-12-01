@@ -35,6 +35,7 @@ Calls flow controller -> service -> repository only. Entities never leave the se
 ```
 docker compose up -d                       # start PostgreSQL (needs .env from .env.example)
 cd backend && ./mvnw spring-boot:run       # run the API on :8080
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev   # static prices, SQL logs
 cd backend && ./mvnw test                  # unit + slice tests (*Test)
 cd backend && ./mvnw verify                # full gate: format, *IT tests, coverage
 cd frontend && npm run dev                 # Vite on :5173, proxies /api to :8080
